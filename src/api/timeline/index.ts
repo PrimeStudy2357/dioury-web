@@ -2,6 +2,10 @@ import APIInstance from '..';
 import type {
   CreateTimelineType,
   GetTimelineListParams,
+  GetTimelineMembersParams,
+  TimelineMemberPaginationType,
+  TimelineDetailType,
+  TimelineMemberType,
   TimelinePaginationType,
   TimelineType,
 } from '../../types/timeline.type';
@@ -16,6 +20,11 @@ type GetRecommendedTimelinesRawResponse = {
   success: boolean;
   data: TimelineApiEntity[];
   pagination: TimelinePaginationType;
+};
+
+type GetTimelineRawResponse = {
+  success: boolean;
+  data: TimelineApiEntity & Pick<TimelineDetailType, 'myRole'>;
 };
 
 const toTimelineType = ({
@@ -42,6 +51,17 @@ export const requestCreateTimeline = async (params: CreateTimelineType) => {
   });
 };
 
+export const requestGetTimeline = async (id: number) => {
+  const { data } = await APIInstance.get<GetTimelineRawResponse>(
+    `/timeline/${id}`,
+  );
+
+  return {
+    ...toTimelineType(data.data),
+    myRole: data.data.myRole,
+  } as TimelineDetailType;
+};
+
 export const requestGetRecommendedTimelines = async (
   params: GetTimelineListParams,
 ) => {
@@ -52,6 +72,27 @@ export const requestGetRecommendedTimelines = async (
 
   return {
     timelines: data.data.map(toTimelineType),
+    pagination: data.pagination,
+  };
+};
+
+type GetTimelineMembersRawResponse = {
+  success: boolean;
+  data: TimelineMemberType[];
+  pagination: TimelineMemberPaginationType;
+};
+
+export const requestGetTimelineMembers = async (
+  timelineId: number,
+  params: GetTimelineMembersParams,
+) => {
+  const { data } = await APIInstance.get<GetTimelineMembersRawResponse>(
+    `/timeline/${timelineId}/members`,
+    { params },
+  );
+
+  return {
+    members: data.data,
     pagination: data.pagination,
   };
 };

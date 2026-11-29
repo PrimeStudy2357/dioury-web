@@ -37,3 +37,31 @@ export type GetTimelineListParams = {
   sortBy?: ListSortBy;
   order?: ListOrder;
 };
+
+export type TimelineRole = 'OWNER' | 'ADMIN' | 'FRIEND' | 'MEMBER';
+
+/** 타임라인 상세 조회 응답. myRole은 요청자의 역할(멤버가 아니면 null) */
+export type TimelineDetailType = TimelineType & {
+  myRole: TimelineRole | null;
+};
+
+export type TimelineMemberType = {
+  userId: number;
+  nickname: string;
+  email: string;
+  role: TimelineRole;
+};
+
+export type TimelineMemberPaginationType = {
+  page: number;
+  perPage: number;
+  totalCount: number;
+  totalPages: number;
+  hasNextPage: boolean;
+};
+
+export type GetTimelineMembersParams = {
+  query?: string;
+  page?: number;
+  perPage?: number;
+};

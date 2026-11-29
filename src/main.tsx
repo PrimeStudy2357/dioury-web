@@ -20,10 +20,11 @@ const router = createRouter({
   context: {
     isAuthenticated: false,
     login: () => {},
-    logout: () => {},
+    logout: async () => {},
     user: null,
+    queryClient,
   },
-  defaultPreload: 'intent',
+  defaultPreload: false,
   scrollRestoration: true,
   defaultStructuralSharing: true,
   defaultPreloadStaleTime: 0,
@@ -44,6 +45,7 @@ function App() {
       router={router}
       context={{
         ...auth,
+        queryClient,
       }}
     />
   );
