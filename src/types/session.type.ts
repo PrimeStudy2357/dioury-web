@@ -26,6 +26,7 @@ export type CreateSessionType = Pick<
   participantIds?: number[];
 };
 
+/** 페이지네이션 정보 (세션 목록·댓글 목록 공통) */
 export type SessionPaginationType = {
   page: number;
   perPage: number;
@@ -86,3 +87,11 @@ export type CommentType = {
       }
     | { isDeleted: true; content: null; user: null; isMine: false }
   );
+
+/** 댓글 목록 한 페이지. 페이지는 최상위 댓글 기준이며 답글은 부모와 같은 페이지에 모두 포함 */
+export type CommentPageType = {
+  comments: CommentType[];
+  pagination: SessionPaginationType;
+  /** 세션 전체 댓글 수 (삭제되지 않은 댓글 + 답글) */
+  commentCnt: number;
+};

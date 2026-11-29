@@ -1,5 +1,6 @@
 import APIInstance from '..';
 import type {
+  CommentPageType,
   CommentType,
   CommentVoteType,
   CreateSessionType,
@@ -27,7 +28,19 @@ type ReactionListRawResponse = {
 type CommentListRawResponse = {
   success: boolean;
   data: CommentType[];
+  pagination: SessionPaginationType;
+  commentCnt: number;
 };
+
+const toCommentPage = ({
+  data,
+  pagination,
+  commentCnt,
+}: CommentListRawResponse): CommentPageType => ({
+  comments: data,
+  pagination,
+  commentCnt,
+});
 
 type GetSessionListRawResponse = {
   success: boolean;
@@ -82,50 +95,62 @@ export const requestToggleReaction = async (
   return data.data;
 };
 
-export const requestGetComments = async (sessionId: number) => {
+/** page가 마지막 페이지를 넘으면 서버가 마지막 페이지를 내려준다 */
+export const requestGetComments = async (sessionId: number, page: number) => {
   const { data } = await APIInstance.get<CommentListRawResponse>(
     `/session/${sessionId}/comment`,
+    { params: { page } },
   );
 
-  return data.data;
+  return toCommentPage(data);
 };
 
-/** 갱신된 댓글 목록을 반환. parentId를 넘기면 해당 댓글의 답글로 작성 */
+/**
+ * 갱신된 댓글 페이지를 반환.
+ * - 최상위 댓글: 새 댓글이 있는 페이지 (page 무시)
+ * - parentId를 넘기면 해당 댓글의 답글로 작성하고 page를 반환
+ */
 export const requestCreateComment = async (
   sessionId: number,
   content: string,
+  page: number,
   parentId?: number,
 ) => {
   const { data } = await APIInstance.post<CommentListRawResponse>(
     `/session/${sessionId}/comment`,
     { content, parentId },
+    { params: { page } },
   );
 
-  return data.data;
+  return toCommentPage(data);
 };
 
-/** 갱신된 댓글 목록을 반환 */
+/** 갱신된 댓글 페이지를 반환 (삭제로 페이지가 줄면 마지막 페이지) */
 export const requestDeleteComment = async (
   sessionId: number,
   commentId: number,
+  page: number,
 ) => {
   const { data } = await APIInstance.delete<CommentListRawResponse>(
     `/session/${sessionId}/comment/${commentId}`,
+    { params: { page } },
   );
 
-  return data.data;
+  return toCommentPage(data);
 };
 
-/** 같은 유형이면 취소, 다른 유형이면 변경, 없으면 추가. 갱신된 댓글 목록을 반환 */
+/** 같은 유형이면 취소, 다른 유형이면 변경, 없으면 추가. 갱신된 댓글 페이지를 반환 */
 export const requestVoteComment = async (
   sessionId: number,
   commentId: number,
   type: CommentVoteType,
+  page: number,
 ) => {
   const { data } = await APIInstance.post<CommentListRawResponse>(
     `/session/${sessionId}/comment/${commentId}/vote`,
     { type },
+    { params: { page } },
   );
 
-  return data.data;
+  return toCommentPage(data);
 };

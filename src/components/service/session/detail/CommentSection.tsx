@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import ThumbDownIcon from '@mui/icons-material/ThumbDown';
 import ThumbDownOutlinedIcon from '@mui/icons-material/ThumbDownOutlined';
@@ -17,21 +17,14 @@ import {
 } from '../../../../hooks/query/useCommentsQuery';
 import { sessionQueryOptions } from '../../../../hooks/query/useSessionQuery';
 import { useConfirm } from '../../../../hooks/useConfirm';
+import { Pagination } from '../../../common/Pagination';
 import type {
-  CommentType,
+  CommentPageType,
   CommentVoteType,
   ReplyType,
 } from '../../../../types/session.type';
 
 const MAX_COMMENT_LENGTH = 1000;
-
-/** 삭제되지 않은 댓글 + 답글 수 (session.commentCnt와 같은 기준) */
-const countComments = (comments: CommentType[]) =>
-  comments.reduce(
-    (sum, comment) =>
-      sum + (comment.isDeleted ? 0 : 1) + comment.replies.length,
-    0,
-  );
 
 interface CommentSectionProps {
   sessionId: number;
@@ -40,21 +33,46 @@ interface CommentSectionProps {
 export const CommentSection = ({ sessionId }: CommentSectionProps) => {
   const queryClient = useQueryClient();
   const confirm = useConfirm();
-  const { data: comments = [] } = useCommentsQuery(sessionId);
+  const [page, setPage] = useState(1);
+  const { data } = useCommentsQuery(sessionId, page);
+  const comments = data?.comments ?? [];
+  /** 요청한 페이지가 마지막 페이지를 넘으면 서버가 맞춰 준 실제 페이지 */
+  const currentPage = data?.pagination.page ?? page;
+  const totalPages = data?.pagination.totalPages ?? 1;
   const [content, setContent] = useState('');
   /** 답글 입력창이 열린 댓글 (한 번에 하나만) */
   const [replyParentId, setReplyParentId] = useState<number | null>(null);
   const [replyContent, setReplyContent] = useState('');
   /** 답글 목록을 펼친 댓글 */
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  /** 댓글 작성 후 맨 아래로 스크롤할 차례인지 (새 댓글이 그려진 뒤에 스크롤해야 함) */
+  const [shouldScrollToBottom, setShouldScrollToBottom] = useState(false);
 
-  const handleUpdated = (updated: CommentType[]) => {
-    queryClient.setQueryData(commentsQueryKey(sessionId), updated);
+  useEffect(() => {
+    if (!shouldScrollToBottom) return;
+    setShouldScrollToBottom(false);
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: 'smooth',
+    });
+  }, [shouldScrollToBottom]);
+
+  const handleUpdated = (updated: CommentPageType) => {
+    // 작성·삭제로 다른 페이지 구성도 바뀌므로 캐시된 페이지는 다음 방문 때 다시 불러온다
+    queryClient.invalidateQueries({
+      queryKey: commentsQueryKey(sessionId),
+      refetchType: 'none',
+    });
+    queryClient.setQueryData(
+      commentsQueryKey(sessionId, updated.pagination.page),
+      updated,
+    );
+    // 새 댓글이 있는 페이지 등 서버가 내려준 페이지로 이동
+    setPage(updated.pagination.page);
     // 상단 "댓글 N" 카운트도 함께 갱신
     queryClient.setQueryData(
       sessionQueryOptions(sessionId).queryKey,
-      (session) =>
-        session && { ...session, commentCnt: countComments(updated) },
+      (session) => session && { ...session, commentCnt: updated.commentCnt },
     );
   };
 
@@ -67,17 +85,19 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
   };
 
   const { mutate: create, isPending: isCreating } = useMutation({
-    mutationFn: () => requestCreateComment(sessionId, content),
+    mutationFn: () => requestCreateComment(sessionId, content, currentPage),
     onSuccess: (updated) => {
       handleUpdated(updated);
       setContent('');
+      // 새 댓글은 목록 끝(입력창 바로 위)에 붙으므로 맨 아래로 내려서 보여준다
+      setShouldScrollToBottom(true);
     },
     onError: handleError,
   });
 
   const { mutate: createReply, isPending: isCreatingReply } = useMutation({
     mutationFn: (parentId: number) =>
-      requestCreateComment(sessionId, replyContent, parentId),
+      requestCreateComment(sessionId, replyContent, currentPage, parentId),
     onSuccess: (updated) => {
       handleUpdated(updated);
       setReplyContent('');
@@ -88,7 +108,7 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
 
   const { mutate: remove, isPending: isDeleting } = useMutation({
     mutationFn: (commentId: number) =>
-      requestDeleteComment(sessionId, commentId),
+      requestDeleteComment(sessionId, commentId, currentPage),
     onSuccess: handleUpdated,
     onError: handleError,
   });
@@ -104,10 +124,8 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
     }: {
       commentId: number;
       type: CommentVoteType;
-    }) => requestVoteComment(sessionId, commentId, type),
-    // 투표는 댓글 수에 영향이 없으므로 목록만 갱신
-    onSuccess: (updated) =>
-      queryClient.setQueryData(commentsQueryKey(sessionId), updated),
+    }) => requestVoteComment(sessionId, commentId, type, currentPage),
+    onSuccess: handleUpdated,
     onError: handleError,
   });
   /** 투표 요청 중인 댓글 (해당 댓글의 버튼만 잠근다) */
@@ -138,7 +156,7 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
 
   return (
     <section className="flex flex-col gap-4 px-6 pt-8">
-      <h3 className="text-2xl font-bold">댓글 {countComments(comments)}</h3>
+      <h3 className="text-2xl font-bold">댓글 {data?.commentCnt ?? 0}</h3>
       <ul className="flex flex-col">
         {comments.map((comment) => {
           const { id, replies } = comment;
@@ -209,6 +227,15 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
           );
         })}
       </ul>
+      {totalPages > 1 && (
+        <div className="flex justify-center">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        </div>
+      )}
       <CommentForm
         value={content}
         onChange={setContent}
