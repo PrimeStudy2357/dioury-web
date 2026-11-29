@@ -17,6 +17,12 @@ export const Pagination = ({
   onPageChange,
 }: PaginationProps) => {
   const minPage = Math.floor((currentPage - 1) / PAGES_UNIT) * PAGES_UNIT + 1;
+  // 결과가 없어 totalPages가 0이어도 1페이지는 보여준다
+  const maxPage = Math.min(minPage + PAGES_UNIT - 1, Math.max(totalPages, 1));
+  const pageValues = Array.from(
+    { length: maxPage - minPage + 1 },
+    (_, index) => minPage + index,
+  );
 
   const handleClickPage = (newPage: number) => {
     if (newPage < 1) {
@@ -49,8 +55,7 @@ export const Pagination = ({
         </button>
       </span>
       <span className="flex gap-2">
-        {[0, 1, 2, 3, 4].map((index) => {
-          const pageValue = index + minPage;
+        {pageValues.map((pageValue) => {
           return (
             <button
               key={pageValue}
