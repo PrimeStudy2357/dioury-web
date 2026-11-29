@@ -1,5 +1,6 @@
 import APIInstance from '..';
 import type {
+  CommentListParams,
   CommentPageType,
   CommentType,
   CommentVoteType,
@@ -95,11 +96,13 @@ export const requestToggleReaction = async (
   return data.data;
 };
 
-/** page가 마지막 페이지를 넘으면 서버가 마지막 페이지를 내려준다 */
-export const requestGetComments = async (sessionId: number, page: number) => {
+export const requestGetComments = async (
+  sessionId: number,
+  params: CommentListParams,
+) => {
   const { data } = await APIInstance.get<CommentListRawResponse>(
     `/session/${sessionId}/comment`,
-    { params: { page } },
+    { params },
   );
 
   return toCommentPage(data);
@@ -107,19 +110,19 @@ export const requestGetComments = async (sessionId: number, page: number) => {
 
 /**
  * 갱신된 댓글 페이지를 반환.
- * - 최상위 댓글: 새 댓글이 있는 페이지 (page 무시)
+ * - 최상위 댓글: 새 댓글이 있는 마지막 페이지 (page 무시)
  * - parentId를 넘기면 해당 댓글의 답글로 작성하고 page를 반환
  */
 export const requestCreateComment = async (
   sessionId: number,
   content: string,
-  page: number,
+  params: CommentListParams,
   parentId?: number,
 ) => {
   const { data } = await APIInstance.post<CommentListRawResponse>(
     `/session/${sessionId}/comment`,
     { content, parentId },
-    { params: { page } },
+    { params },
   );
 
   return toCommentPage(data);
@@ -129,11 +132,11 @@ export const requestCreateComment = async (
 export const requestDeleteComment = async (
   sessionId: number,
   commentId: number,
-  page: number,
+  params: CommentListParams,
 ) => {
   const { data } = await APIInstance.delete<CommentListRawResponse>(
     `/session/${sessionId}/comment/${commentId}`,
-    { params: { page } },
+    { params },
   );
 
   return toCommentPage(data);
@@ -144,12 +147,12 @@ export const requestVoteComment = async (
   sessionId: number,
   commentId: number,
   type: CommentVoteType,
-  page: number,
+  params: CommentListParams,
 ) => {
   const { data } = await APIInstance.post<CommentListRawResponse>(
     `/session/${sessionId}/comment/${commentId}/vote`,
     { type },
-    { params: { page } },
+    { params },
   );
 
   return toCommentPage(data);

@@ -64,3 +64,19 @@ export const LIST_SORT_OPTION_PARAMS: Record<
     order: LIST_ORDER.DESCENDING,
   },
 };
+
+/** 세션 댓글 정렬 기준. 값이 같으면 작성 순 */
+export const COMMENT_SORT_BY = {
+  CREATED_AT: 'createdAt',
+  UP_COUNT: 'upCnt',
+  REPLY_COUNT: 'replyCnt',
+} as const;
+
+export type CommentSortBy =
+  (typeof COMMENT_SORT_BY)[keyof typeof COMMENT_SORT_BY];
+
+export const COMMENT_SORT_BY_LABEL: Record<CommentSortBy, string> = {
+  [COMMENT_SORT_BY.CREATED_AT]: '날짜순',
+  [COMMENT_SORT_BY.UP_COUNT]: '추천순',
+  [COMMENT_SORT_BY.REPLY_COUNT]: '답글순',
+};

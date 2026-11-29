@@ -17,7 +17,13 @@ import {
 } from '../../../../hooks/query/useCommentsQuery';
 import { sessionQueryOptions } from '../../../../hooks/query/useSessionQuery';
 import { useConfirm } from '../../../../hooks/useConfirm';
+import { Dropdown } from '../../../common/Dropdown';
 import { Pagination } from '../../../common/Pagination';
+import {
+  COMMENT_SORT_BY,
+  COMMENT_SORT_BY_LABEL,
+  type CommentSortBy,
+} from '../../../../constants/order';
 import type {
   CommentPageType,
   CommentVoteType,
@@ -25,6 +31,11 @@ import type {
 } from '../../../../types/session.type';
 
 const MAX_COMMENT_LENGTH = 1000;
+
+const SORT_OPTIONS = Object.values(COMMENT_SORT_BY).map((value) => ({
+  value,
+  label: COMMENT_SORT_BY_LABEL[value],
+}));
 
 interface CommentSectionProps {
   sessionId: number;
@@ -34,11 +45,16 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const [page, setPage] = useState(1);
-  const { data } = useCommentsQuery(sessionId, page);
+  const [sortBy, setSortBy] = useState<CommentSortBy>(
+    COMMENT_SORT_BY.CREATED_AT,
+  );
+  const { data } = useCommentsQuery(sessionId, { page, sortBy });
   const comments = data?.comments ?? [];
   /** 요청한 페이지가 마지막 페이지를 넘으면 서버가 맞춰 준 실제 페이지 */
   const currentPage = data?.pagination.page ?? page;
   const totalPages = data?.pagination.totalPages ?? 1;
+  /** 작성·삭제·투표 응답으로 받을 페이지 (보고 있는 페이지·정렬 그대로) */
+  const listParams = { page: currentPage, sortBy };
   const [content, setContent] = useState('');
   /** 답글 입력창이 열린 댓글 (한 번에 하나만) */
   const [replyParentId, setReplyParentId] = useState<number | null>(null);
@@ -64,7 +80,7 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
       refetchType: 'none',
     });
     queryClient.setQueryData(
-      commentsQueryKey(sessionId, updated.pagination.page),
+      commentsQueryKey(sessionId, { page: updated.pagination.page, sortBy }),
       updated,
     );
     // 새 댓글이 있는 페이지 등 서버가 내려준 페이지로 이동
@@ -85,7 +101,7 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
   };
 
   const { mutate: create, isPending: isCreating } = useMutation({
-    mutationFn: () => requestCreateComment(sessionId, content, currentPage),
+    mutationFn: () => requestCreateComment(sessionId, content, listParams),
     onSuccess: (updated) => {
       handleUpdated(updated);
       setContent('');
@@ -97,7 +113,7 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
 
   const { mutate: createReply, isPending: isCreatingReply } = useMutation({
     mutationFn: (parentId: number) =>
-      requestCreateComment(sessionId, replyContent, currentPage, parentId),
+      requestCreateComment(sessionId, replyContent, listParams, parentId),
     onSuccess: (updated) => {
       handleUpdated(updated);
       setReplyContent('');
@@ -108,7 +124,7 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
 
   const { mutate: remove, isPending: isDeleting } = useMutation({
     mutationFn: (commentId: number) =>
-      requestDeleteComment(sessionId, commentId, currentPage),
+      requestDeleteComment(sessionId, commentId, listParams),
     onSuccess: handleUpdated,
     onError: handleError,
   });
@@ -124,7 +140,7 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
     }: {
       commentId: number;
       type: CommentVoteType;
-    }) => requestVoteComment(sessionId, commentId, type, currentPage),
+    }) => requestVoteComment(sessionId, commentId, type, listParams),
     onSuccess: handleUpdated,
     onError: handleError,
   });
@@ -132,6 +148,12 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
   const votingId = isVoting ? voteVariables?.commentId : undefined;
   const handleVote = (commentId: number, type: CommentVoteType) =>
     vote({ commentId, type });
+
+  const handleSortChange = (newSortBy: CommentSortBy) => {
+    setSortBy(newSortBy);
+    // 정렬이 바뀌면 첫 페이지부터
+    setPage(1);
+  };
 
   const handleDelete = async (commentId: number) => {
     if (await confirm({ title: '댓글을 삭제하시겠습니까?' })) {
@@ -156,7 +178,15 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
 
   return (
     <section className="flex flex-col gap-4 px-6 pt-8">
-      <h3 className="text-2xl font-bold">댓글 {data?.commentCnt ?? 0}</h3>
+      <div className="flex items-center justify-between">
+        <h3 className="text-2xl font-bold">댓글 {data?.commentCnt ?? 0}</h3>
+        <Dropdown
+          value={sortBy}
+          options={SORT_OPTIONS}
+          onChange={handleSortChange}
+          align="right"
+        />
+      </div>
       <ul className="flex flex-col">
         {comments.map((comment) => {
           const { id, replies } = comment;

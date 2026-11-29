@@ -1,15 +1,24 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { requestGetComments } from '../../api/session';
+import type { CommentListParams } from '../../types/session.type';
 
-/** page를 생략하면 세션의 모든 댓글 페이지를 가리킨다 (일괄 무효화용) */
-export const commentsQueryKey = (sessionId: number, page?: number) =>
-  page === undefined ? ['comments', sessionId] : ['comments', sessionId, page];
+/** params를 생략하면 세션의 모든 댓글 페이지를 가리킨다 (일괄 무효화용) */
+export const commentsQueryKey = (
+  sessionId: number,
+  params?: CommentListParams,
+) =>
+  params === undefined
+    ? ['comments', sessionId]
+    : ['comments', sessionId, params.sortBy, params.page];
 
-export const useCommentsQuery = (sessionId: number, page: number) => {
+export const useCommentsQuery = (
+  sessionId: number,
+  params: CommentListParams,
+) => {
   return useQuery({
-    queryKey: commentsQueryKey(sessionId, page),
-    queryFn: () => requestGetComments(sessionId, page),
-    // 페이지를 넘기는 동안 이전 페이지를 유지해 목록이 깜빡이지 않도록
+    queryKey: commentsQueryKey(sessionId, params),
+    queryFn: () => requestGetComments(sessionId, params),
+    // 페이지·정렬을 바꾸는 동안 이전 목록을 유지해 깜빡이지 않도록
     placeholderData: keepPreviousData,
   });
 };

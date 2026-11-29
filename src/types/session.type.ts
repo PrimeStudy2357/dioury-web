@@ -1,4 +1,8 @@
-import { LIST_ORDER, type SessionListSortBy } from '../constants/order';
+import {
+  LIST_ORDER,
+  type CommentSortBy,
+  type SessionListSortBy,
+} from '../constants/order';
 
 type ListOrder = (typeof LIST_ORDER)[keyof typeof LIST_ORDER];
 
@@ -94,4 +98,11 @@ export type CommentPageType = {
   pagination: SessionPaginationType;
   /** 세션 전체 댓글 수 (삭제되지 않은 댓글 + 답글) */
   commentCnt: number;
+};
+
+/** 댓글 목록 요청 파라미터 (조회·작성·삭제·투표 공통) */
+export type CommentListParams = {
+  /** 마지막 페이지를 넘으면 서버가 마지막 페이지를 내려준다 */
+  page: number;
+  sortBy: CommentSortBy;
 };
