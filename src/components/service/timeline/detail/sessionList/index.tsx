@@ -81,6 +81,15 @@ export const SessionList = ({ timelineId, canWrite }: SessionListProps) => {
                     )}
                     {session.title}
                   </Link>
+                  {session.commentCnt > 0 && (
+                    <span
+                      aria-label={`댓글 ${session.commentCnt}개`}
+                      title={`댓글 ${session.commentCnt}개`}
+                      className="ml-1 text-emerald-700"
+                    >
+                      [{session.commentCnt}]
+                    </span>
+                  )}
                 </td>
                 <td className="py-3">{session.writerNickname}</td>
                 <td className="py-3">{session.place}</td>
