@@ -51,6 +51,16 @@ export type ReactionType = {
   users: { id: number; nickname: string }[];
 };
 
+export type CommentVoteType = 'UP' | 'DOWN';
+
+/** 댓글·답글 공통 추천/비추천 정보 */
+type CommentVoteSummary = {
+  upCnt: number;
+  downCnt: number;
+  /** 요청자의 투표 (없으면 null) */
+  myVote: CommentVoteType | null;
+};
+
 export type ReplyType = {
   id: number;
   content: string;
@@ -58,7 +68,7 @@ export type ReplyType = {
   user: { id: number; nickname: string };
   /** 요청자가 작성한 댓글인지 */
   isMine: boolean;
-};
+} & CommentVoteSummary;
 
 /** 최상위 댓글. 답글이 남은 채 삭제되면 내용·작성자 없이 자리만 남는다 */
 export type CommentType = {
@@ -66,12 +76,13 @@ export type CommentType = {
   createdAt: string;
   /** 작성 순 */
   replies: ReplyType[];
-} & (
-  | {
-      isDeleted: false;
-      content: string;
-      user: { id: number; nickname: string };
-      isMine: boolean;
-    }
-  | { isDeleted: true; content: null; user: null; isMine: false }
-);
+} & CommentVoteSummary &
+  (
+    | {
+        isDeleted: false;
+        content: string;
+        user: { id: number; nickname: string };
+        isMine: boolean;
+      }
+    | { isDeleted: true; content: null; user: null; isMine: false }
+  );

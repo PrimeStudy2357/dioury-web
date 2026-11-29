@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import ThumbDownIcon from '@mui/icons-material/ThumbDown';
+import ThumbDownOutlinedIcon from '@mui/icons-material/ThumbDownOutlined';
+import ThumbUpIcon from '@mui/icons-material/ThumbUp';
+import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined';
 import { isAxiosError } from 'axios';
+import clsx from 'clsx';
 import {
   requestCreateComment,
   requestDeleteComment,
+  requestVoteComment,
 } from '../../../../api/session';
 import {
   commentsQueryKey,
@@ -11,7 +17,11 @@ import {
 } from '../../../../hooks/query/useCommentsQuery';
 import { sessionQueryOptions } from '../../../../hooks/query/useSessionQuery';
 import { useConfirm } from '../../../../hooks/useConfirm';
-import type { CommentType, ReplyType } from '../../../../types/session.type';
+import type {
+  CommentType,
+  CommentVoteType,
+  ReplyType,
+} from '../../../../types/session.type';
 
 const MAX_COMMENT_LENGTH = 1000;
 
@@ -83,6 +93,28 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
     onError: handleError,
   });
 
+  const {
+    mutate: vote,
+    isPending: isVoting,
+    variables: voteVariables,
+  } = useMutation({
+    mutationFn: ({
+      commentId,
+      type,
+    }: {
+      commentId: number;
+      type: CommentVoteType;
+    }) => requestVoteComment(sessionId, commentId, type),
+    // 투표는 댓글 수에 영향이 없으므로 목록만 갱신
+    onSuccess: (updated) =>
+      queryClient.setQueryData(commentsQueryKey(sessionId), updated),
+    onError: handleError,
+  });
+  /** 투표 요청 중인 댓글 (해당 댓글의 버튼만 잠근다) */
+  const votingId = isVoting ? voteVariables?.commentId : undefined;
+  const handleVote = (commentId: number, type: CommentVoteType) =>
+    vote({ commentId, type });
+
   const handleDelete = async (commentId: number) => {
     if (await confirm({ title: '댓글을 삭제하시겠습니까?' })) {
       remove(commentId);
@@ -125,6 +157,8 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
                   comment={comment}
                   isDeleting={isDeleting}
                   onDelete={handleDelete}
+                  isVoting={votingId === id}
+                  onVote={handleVote}
                   onReply={() => openReplyForm(id)}
                 />
               )}
@@ -148,6 +182,8 @@ export const CommentSection = ({ sessionId }: CommentSectionProps) => {
                             comment={reply}
                             isDeleting={isDeleting}
                             onDelete={handleDelete}
+                            isVoting={votingId === reply.id}
+                            onVote={handleVote}
                             compact
                           />
                         </li>
@@ -189,6 +225,8 @@ interface CommentItemProps {
   comment: ReplyType;
   isDeleting: boolean;
   onDelete: (commentId: number) => void;
+  isVoting: boolean;
+  onVote: (commentId: number, type: CommentVoteType) => void;
   /** 없으면 답글 버튼을 숨김 (답글에는 답글 불가) */
   onReply?: () => void;
   /** 답글용 작은 글씨 */
@@ -196,9 +234,11 @@ interface CommentItemProps {
 }
 
 const CommentItem = ({
-  comment: { id, content, createdAt, user, isMine },
+  comment: { id, content, createdAt, user, isMine, upCnt, downCnt, myVote },
   isDeleting,
   onDelete,
+  isVoting,
+  onVote,
   onReply,
   compact,
 }: CommentItemProps) => (
@@ -208,7 +248,25 @@ const CommentItem = ({
     >
       <span className="font-bold text-black">{user.nickname}</span>
       <span>{new Date(createdAt).toLocaleString()}</span>
-      <div className="ml-auto flex gap-3 text-sm text-neutral-500">
+      <div className="ml-auto flex items-center gap-3 text-sm text-neutral-500">
+        <VoteButton
+          label="추천"
+          count={upCnt}
+          active={myVote === 'UP'}
+          icon={ThumbUpOutlinedIcon}
+          activeIcon={ThumbUpIcon}
+          disabled={isVoting}
+          onClick={() => onVote(id, 'UP')}
+        />
+        <VoteButton
+          label="비추천"
+          count={downCnt}
+          active={myVote === 'DOWN'}
+          icon={ThumbDownOutlinedIcon}
+          activeIcon={ThumbDownIcon}
+          disabled={isVoting}
+          onClick={() => onVote(id, 'DOWN')}
+        />
         {onReply && (
           <button type="button" onClick={onReply} className="cursor-pointer">
             답글
@@ -232,6 +290,45 @@ const CommentItem = ({
       {content}
     </p>
   </div>
+);
+
+interface VoteButtonProps {
+  /** "추천" | "비추천" — aria-label과 title에 사용 */
+  label: string;
+  count: number;
+  active: boolean;
+  icon: typeof ThumbUpIcon;
+  /** 내가 누른 상태일 때 아이콘 */
+  activeIcon: typeof ThumbUpIcon;
+  disabled: boolean;
+  onClick: () => void;
+}
+
+/** 답글·삭제 버튼과 같은 크기의 텍스트형 버튼 (글자 크기는 부모를 따른다) */
+const VoteButton = ({
+  label,
+  count,
+  active,
+  icon: Icon,
+  activeIcon: ActiveIcon,
+  disabled,
+  onClick,
+}: VoteButtonProps) => (
+  <button
+    type="button"
+    disabled={disabled}
+    aria-pressed={active}
+    aria-label={`${label} ${count}`}
+    title={active ? `${label} 취소` : label}
+    onClick={onClick}
+    className={clsx(
+      'flex cursor-pointer items-center gap-1 disabled:cursor-wait',
+      active && 'font-bold text-black',
+    )}
+  >
+    {active ? <ActiveIcon fontSize="inherit" /> : <Icon fontSize="inherit" />}
+    <span>{count}</span>
+  </button>
 );
 
 interface CommentFormProps {

@@ -1,6 +1,7 @@
 import APIInstance from '..';
 import type {
   CommentType,
+  CommentVoteType,
   CreateSessionType,
   GetSessionListParams,
   ReactionType,
@@ -110,6 +111,20 @@ export const requestDeleteComment = async (
 ) => {
   const { data } = await APIInstance.delete<CommentListRawResponse>(
     `/session/${sessionId}/comment/${commentId}`,
+  );
+
+  return data.data;
+};
+
+/** 같은 유형이면 취소, 다른 유형이면 변경, 없으면 추가. 갱신된 댓글 목록을 반환 */
+export const requestVoteComment = async (
+  sessionId: number,
+  commentId: number,
+  type: CommentVoteType,
+) => {
+  const { data } = await APIInstance.post<CommentListRawResponse>(
+    `/session/${sessionId}/comment/${commentId}/vote`,
+    { type },
   );
 
   return data.data;
