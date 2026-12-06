@@ -1,5 +1,6 @@
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import { richTextClassName } from '../../../common/Editor';
 import { useSessionQuery } from '../../../../hooks/query/useSessionQuery';
 import { useTimelineQuery } from '../../../../hooks/query/useTimelineQuery';
 import { SubHeader } from '../../timeline/detail/SubHeader';
@@ -51,7 +52,10 @@ export const SessionDetail = ({
             <span>댓글 {session.commentCnt}</span>
           </div>
         </div>
-        <EditorContent editor={editor} className="text-xl px-6 pt-6" />
+        <EditorContent
+          editor={editor}
+          className={`text-xl px-6 pt-6 ${richTextClassName}`}
+        />
         <ReactionBar sessionId={sessionId} />
         <CommentSection sessionId={sessionId} />
       </article>
