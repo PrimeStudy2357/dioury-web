@@ -26,17 +26,6 @@
   }
 }
 
-/* 메인 페이지 메모장 카드의 줄 노트 배경 */
-.ruled-paper {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 35px,
-    var(--color-paper-line) 35px,
-    var(--color-paper-line) 36px
-  );
-}
-
 body {
   @apply m-0;
   font-family:
@@ -57,6 +46,17 @@ body {
 code {
   font-family:
     source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* 인트로 메모장 카드의 줄 노트 배경 */
+.ruled-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 35px,
+    var(--color-paper-line) 35px,
+    var(--color-paper-line) 36px
+  );
 }
 
 /* 인트로 카드 안 스크롤 영역: 얇고 눈에 덜 띄는 스크롤바 */

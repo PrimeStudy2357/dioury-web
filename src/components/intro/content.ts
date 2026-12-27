@@ -6,29 +6,52 @@
 export type DiaryNoteTone = 'mint' | 'peach';
 
 export interface DiaryNoteContent {
-  /** 메모 오른쪽 위 이름표 */
-  author: string;
-  /** 메모 본문. 줄바꿈은 \n 으로 넣는다. */
-  body: string;
+  /** 메모 왼쪽 위 날짜 (세션 날짜) */
+  date: string;
+  /** 메모 오른쪽 위 이름표 (타임라인 이름) */
+  timeline: string;
   /** 이름표 색상 */
   tone: DiaryNoteTone;
+  /** 세션 제목 (손글씨로 표시) */
+  title: string;
+  /** 모임 장소 */
+  location: string;
+  /** 참여 인원 수 */
+  participants: number;
+  /** 달린 이모지 반응 */
+  reactions: { emoji: string; count: number }[];
+  /** 댓글 수 */
+  comments: number;
 }
 
 /** 왼쪽에 겹쳐 보이는 메모장 카드 (위에서부터 순서대로) */
 export const DIARY_NOTES: DiaryNoteContent[] = [
   {
-    author: '[이름 A]',
-    body: '오늘 처음으로 같이 일기를 써 봤다.\n생각보다 훨씬 재밌네!',
+    date: '3월 14일 토요일',
+    timeline: '주말 풋살 모임',
     tone: 'mint',
+    title: '3월 정기전',
+    location: '망원 유수지 풋살장',
+    participants: 8,
+    reactions: [
+      { emoji: '👍', count: 5 },
+      { emoji: '😂', count: 3 },
+    ],
+    comments: 7,
   },
   {
-    author: '[이름 B]',
-    body: '나도! 내일은 내가 먼저 쓸게.\n사진도 같이 올리자 :)',
+    date: '3월 11일 수요일',
+    timeline: '퇴근 후 보드게임',
     tone: 'peach',
+    title: '강남역 번개모임',
+    location: '강남역 보드게임 카페',
+    participants: 4,
+    reactions: [{ emoji: '😂', count: 4 }],
+    comments: 3,
   },
 ];
 
 /** 오른쪽 카드에서 로그인 버튼 위에 보이는 문구 */
 export const WELCOME_TITLE = '오늘의 페이지를\n함께 채워요';
 export const WELCOME_DESCRIPTION =
-  '친구, 가족, 연인과 한 권의 일기장을 나눠 써 보세요.';
+  '친구, 동료, 연인과 한 권의 일기장을 나눠 써 보세요.';

@@ -10,12 +10,6 @@ export const CATCHPHRASE = [
   '차차 생각해볼 예정',
 ];
 
-/** 메모장 카드가 겹쳐지는 위치와 기울기 (DIARY_NOTES 순서대로) */
-const NOTE_POSITIONS = [
-  'left-0 top-0 -rotate-[2.5deg]',
-  'left-[190px] top-[178px] rotate-2',
-];
-
 const BookIcon = () => (
   <svg
     width="28"
@@ -32,6 +26,12 @@ const BookIcon = () => (
     <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2.5z" />
   </svg>
 );
+
+/** 메모장 카드가 겹쳐지는 위치와 기울기 (DIARY_NOTES 순서대로) */
+const NOTE_POSITIONS = [
+  'left-0 top-0 -rotate-[2.5deg]',
+  'left-[190px] top-[178px] rotate-2',
+];
 
 const useCatchphrase = () => {
   const [index, setIndex] = useState(0);
@@ -76,11 +76,11 @@ export const IntroTemplate = ({ children }: PropsWithChildren) => {
           <div
             className="relative hidden h-[380px] md:block"
             role="img"
-            aria-label="함께 쓴 일기 예시"
+            aria-label="타임라인에 남긴 모임 기록 예시"
           >
             {DIARY_NOTES.map((note, i) => (
               <DiaryNote
-                key={note.author}
+                key={i}
                 {...note}
                 className={NOTE_POSITIONS[i % NOTE_POSITIONS.length]}
               />
