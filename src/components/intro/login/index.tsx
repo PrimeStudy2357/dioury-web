@@ -4,6 +4,14 @@ import IcoHide from '@/assets/icon/icoHide.svg?react';
 import { useState } from 'react';
 import { requestSignIn } from '../../../api/signin';
 import { isAxiosError } from 'axios';
+import clsx from 'clsx';
+import {
+  Field,
+  IntroHeading,
+  inputClass,
+  primaryButtonClass,
+  textLinkClass,
+} from '../ui';
 
 export const Login = () => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -44,15 +52,16 @@ export const Login = () => {
   };
 
   return (
-    <>
-      <div className="flex justify-center items-center flex-1/2">
-        <p className="text-8xl font-bold">로그인</p>
-      </div>
-      <div className="flex gap-4 justify-center items-center flex-col flex-1/2">
-        <div className="relative flex flex-col w-96 gap-4">
+    <div className="flex flex-1 flex-col justify-center gap-8">
+      <IntroHeading title="로그인" />
+      <div className="flex flex-col gap-4">
+        <Field label="이메일" htmlFor="login-email">
           <input
-            className="bg-white h-10 pl-2 rounded-xl border-neutral-950"
-            placeholder="email"
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            className={inputClass}
+            placeholder="email@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onKeyDown={(e) => {
@@ -61,43 +70,56 @@ export const Login = () => {
               }
             }}
           />
-          <input
-            type={isPasswordVisible ? 'text' : 'password'}
-            className="bg-white h-10 pl-2 rounded-xl border-neutral-950"
-            placeholder="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                handleClickLogin();
+        </Field>
+        <Field label="비밀번호" htmlFor="login-password">
+          <div className="relative">
+            <input
+              id="login-password"
+              type={isPasswordVisible ? 'text' : 'password'}
+              autoComplete="current-password"
+              className={clsx(inputClass, 'pr-12')}
+              placeholder="비밀번호"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleClickLogin();
+                }
+              }}
+            />
+            <button
+              type="button"
+              aria-label={
+                isPasswordVisible ? '비밀번호 숨기기' : '비밀번호 보기'
               }
-            }}
-          />
-          <button
-            className="absolute bottom-2 right-3"
-            onClick={() => {
-              setIsPasswordVisible((prev) => !prev);
-            }}
-          >
-            {isPasswordVisible ? (
-              <IcoHide className="w-6 h-6 gray" />
-            ) : (
-              <IcoShow className="w-6 h-6 gray" />
-            )}
-          </button>
-        </div>
-        <button
-          onClick={handleClickLogin}
-          className="flex items-center justify-center w-96 h-20 text-3xl font-bold text-white bg-blue-400"
-        >
-          로그인
-        </button>
-        <div className="flex flex-col w-96 items-end">
-          <Link to="/signup">계정이 없으신가요?</Link>
-          <Link to="/login/password">비밀번호를 잊었습니까?</Link>
-          <Link to="/">뒤로가기</Link>
-        </div>
+              className="absolute inset-y-0 right-1 flex w-11 items-center justify-center text-ink-muted hover:text-ink"
+              onClick={() => {
+                setIsPasswordVisible((prev) => !prev);
+              }}
+            >
+              {isPasswordVisible ? (
+                <IcoHide className="w-6 h-6 gray" />
+              ) : (
+                <IcoShow className="w-6 h-6 gray" />
+              )}
+            </button>
+          </div>
+        </Field>
       </div>
-    </>
+      <button onClick={handleClickLogin} className={primaryButtonClass}>
+        로그인
+      </button>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <Link to="/signup" className={textLinkClass}>
+          계정이 없으신가요?
+        </Link>
+        <Link to="/login/password" className={textLinkClass}>
+          비밀번호를 잊었습니까?
+        </Link>
+        <Link to="/" className={textLinkClass}>
+          뒤로가기
+        </Link>
+      </div>
+    </div>
   );
 };

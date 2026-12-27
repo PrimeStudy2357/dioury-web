@@ -8,6 +8,14 @@ import {
 } from '../../../api/signup';
 import { isAxiosError } from 'axios';
 import { requestCheckNickname } from '../../../api/user';
+import {
+  Field,
+  IntroHeading,
+  inlineButtonClass,
+  inputClass,
+  primaryButtonClass,
+  textLinkClass,
+} from '../ui';
 
 const checkValidPassword = (input: string) => {
   // 영문자, 숫자, 특수문자 포함 + 8자리 이상
@@ -261,137 +269,129 @@ export const Signup = () => {
   };
 
   return (
-    <>
-      <div className="flex flex-1/2 justify-center items-center">
-        <p className="text-8xl font-bold">회원가입</p>
-      </div>
-      <div className="flex flex-col justify-end max-w-4/5 self-center gap-2 pb-4">
-        <div className="flex flex-col w-full min-w-0 items-center justify-center gap-2">
-          <div className="flex w-full gap-4 justify-between">
-            <div className="flex justify-center gap-2">
-              <input
-                className="bg-white text-2xl w-full p-1 border-neutral-950"
-                placeholder="id"
-                value={emailId}
-                onChange={(e) => setEmailId(e.target.value)}
-                type="text"
-                disabled={isAuthRequested}
-              />
-              <p className="text-2xl">@</p>
-              <input
-                className="bg-white text-2xl w-full p-1 border-neutral-950"
-                placeholder="mail"
-                value={emailDomain}
-                onChange={(e) => setEmailDomain(e.target.value)}
-                type="text"
-                disabled={isAuthRequested}
-              />
-            </div>
-            <button
-              className="flex items-center justify-center p-1 text-2xl min-w-28 font-bold text-white bg-blue-400"
-              onClick={handleMailAuthRequested}
-            >
-              인증요청
-            </button>
+    <div className="flex flex-1 flex-col gap-8">
+      <IntroHeading
+        title="회원가입"
+        description="함께 쓸 일기장을 만들 준비를 해요."
+      />
+      <div className="flex flex-col gap-5">
+        <Field label="이메일" htmlFor="signup-email-id" message={mailInputMsg}>
+          <div className="flex items-center gap-2">
+            <input
+              id="signup-email-id"
+              className={inputClass}
+              placeholder="아이디"
+              value={emailId}
+              onChange={(e) => setEmailId(e.target.value)}
+              type="text"
+              autoComplete="username"
+              disabled={isAuthRequested}
+            />
+            <span className="text-ink-muted" aria-hidden="true">
+              @
+            </span>
+            <input
+              aria-label="이메일 도메인"
+              className={inputClass}
+              placeholder="example.com"
+              value={emailDomain}
+              onChange={(e) => setEmailDomain(e.target.value)}
+              type="text"
+              disabled={isAuthRequested}
+            />
           </div>
-          <div className="flex w-full justify-end">{<p>{mailInputMsg}</p>}</div>
-        </div>
-        <div className="flex flex-col w-full min-w-0 items-center justify-center gap-2">
-          <div className="flex w-full gap-4 justify-between">
-            <div className="flex justify-center gap-2">
-              <input
-                className="bg-white text-2xl w-full p-1 border-neutral-950"
-                placeholder="인증번호"
-                value={authCode}
-                onChange={(e) => setAuthCode(e.target.value)}
-                type="text"
-                disabled={isAuthOk}
-              />
-            </div>
-            <button
-              className="flex items-center justify-center p-1 text-2xl min-w-28 font-bold text-white bg-blue-400"
-              onClick={handleAuthCheck}
-            >
+          <button
+            className={clsx(inlineButtonClass, 'w-full')}
+            onClick={handleMailAuthRequested}
+          >
+            인증요청
+          </button>
+        </Field>
+        <Field
+          label="인증번호"
+          htmlFor="signup-auth-code"
+          message={authCheckMsg}
+        >
+          <div className="flex gap-2">
+            <input
+              id="signup-auth-code"
+              className={inputClass}
+              placeholder="메일로 받은 인증번호"
+              value={authCode}
+              onChange={(e) => setAuthCode(e.target.value)}
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              disabled={isAuthOk}
+            />
+            <button className={inlineButtonClass} onClick={handleAuthCheck}>
               인증확인
             </button>
           </div>
-          <div className="flex w-full justify-end">
-            <p>{authCheckMsg}</p>
-          </div>
-        </div>
-        <div className="flex flex-col w-full min-w-0 items-center justify-center gap-2">
-          <div className="flex w-full gap-4 justify-between">
+        </Field>
+        <Field
+          label="비밀번호"
+          htmlFor="signup-password"
+          message="영문자/숫자/특수문자 3개 조합, 8자리 이상"
+          isError={!isValidPassword}
+        >
+          <input
+            id="signup-password"
+            className={inputClass}
+            placeholder="비밀번호"
+            value={password}
+            onChange={handleChangePassword}
+            type="password"
+            autoComplete="new-password"
+          />
+        </Field>
+        <Field
+          label="비밀번호 확인"
+          htmlFor="signup-password-check"
+          message={!isPasswordChecked && '비밀번호가 다릅니다.'}
+          isError
+        >
+          <input
+            id="signup-password-check"
+            className={inputClass}
+            placeholder="비밀번호 확인"
+            value={passwordCheck}
+            onChange={handleChangePasswordCheck}
+            type="password"
+            autoComplete="new-password"
+          />
+        </Field>
+        <Field
+          label="닉네임"
+          htmlFor="signup-nickname"
+          message={validNicknameMsg}
+          isError={!isValidNickname}
+        >
+          <div className="flex gap-2">
             <input
-              className="bg-white text-2xl w-full p-1 border-neutral-950"
-              placeholder="비밀번호"
-              value={password}
-              onChange={handleChangePassword}
-              type="password"
+              id="signup-nickname"
+              className={inputClass}
+              placeholder="닉네임"
+              value={nickname}
+              onChange={handleChangeNickname}
+              type="text"
             />
-          </div>
-          <div
-            className={clsx(
-              `flex w-full justify-end`,
-              !isValidPassword && 'text-red-500',
-            )}
-          >
-            <p>{'영문자/숫자/특수문자 3개 조합, 8자리 이상'}</p>
-          </div>
-        </div>
-        <div className="flex flex-col w-full min-w-0 items-center justify-center gap-2">
-          <div className="flex w-full gap-4 justify-between">
-            <input
-              className="bg-white text-2xl w-full p-1 border-neutral-950"
-              placeholder="비밀번호 확인"
-              value={passwordCheck}
-              onChange={handleChangePasswordCheck}
-              type="password"
-            />
-          </div>
-          <div className="flex w-full justify-end text-red-500">
-            <p>{!isPasswordChecked && '비밀번호가 다릅니다.'}</p>
-          </div>
-        </div>
-        <div className="flex flex-col w-full min-w-0 items-center justify-center gap-2">
-          <div className="flex w-full gap-4 justify-between">
-            <div className="flex justify-center gap-2">
-              <input
-                className="bg-white text-2xl w-full p-1 border-neutral-950"
-                placeholder="닉네임"
-                value={nickname}
-                onChange={handleChangeNickname}
-                type="text"
-              />
-            </div>
-            <button
-              className="flex items-center justify-center p-1 text-2xl min-w-28 font-bold text-white bg-blue-400"
-              onClick={handleCheckNickname}
-            >
+            <button className={inlineButtonClass} onClick={handleCheckNickname}>
               중복확인
             </button>
           </div>
-          <div
-            className={clsx(
-              'flex w-full justify-end',
-              !isValidNickname && 'text-red-500',
-            )}
-          >
-            <p>{validNicknameMsg}</p>
-          </div>
-        </div>
-        <div className="flex flex-col w-full min-w-0 items-center justify-center gap-2">
-          <div className="flex w-full gap-4 justify-between">
-            <select className="bg-white text-2xl w-full p-1 border-neutral-950">
-              <option disabled hidden selected>
-                유입경로
-              </option>
-              <option>광고</option>
-            </select>
-          </div>
-        </div>
-        <div className="flex flex-col w-full min-w-0 items-center justify-center gap-2">
-          <div className="flex w-full gap-4 justify-between">
-            <select className="bg-white text-2xl w-full p-1 border-neutral-950">
+        </Field>
+        <Field label="유입경로" htmlFor="signup-funnel">
+          <select id="signup-funnel" className={inputClass}>
+            <option disabled hidden selected>
+              유입경로
+            </option>
+            <option>광고</option>
+          </select>
+        </Field>
+        <Field label="사용목적" htmlFor="signup-purpose">
+          <div className="flex gap-2">
+            <select id="signup-purpose" className={inputClass}>
               <option disabled hidden selected>
                 사용목적
               </option>
@@ -399,26 +399,24 @@ export const Signup = () => {
             </select>
             <input
               disabled
-              className="bg-white text-2xl w-full p-1 border-neutral-950"
+              aria-label="기타 사유"
+              className={inputClass}
               placeholder="기타 사유"
               type="text"
             />
           </div>
-        </div>
-        <div className="flex flex-col w-full min-w-0 items-center justify-center gap-2">
-          <div className="flex w-full gap-4 justify-between mt-8">
-            <button
-              onClick={handleClickSignUp}
-              className="flex items-center justify-center w-full p-1 text-2xl font-bold text-white bg-blue-400"
-            >
-              가입
-            </button>
-          </div>
-          <div className="flex w-full justify-end">
-            <Link to="/">돌아가기</Link>
-          </div>
+        </Field>
+      </div>
+      <div className="flex flex-col gap-4">
+        <button onClick={handleClickSignUp} className={primaryButtonClass}>
+          가입
+        </button>
+        <div className="flex justify-center">
+          <Link to="/" className={textLinkClass}>
+            돌아가기
+          </Link>
         </div>
       </div>
-    </>
+    </div>
   );
 };

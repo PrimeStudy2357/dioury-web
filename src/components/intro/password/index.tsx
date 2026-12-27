@@ -1,40 +1,47 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import {
+  Field,
+  IntroHeading,
+  inputClass,
+  primaryButtonClass,
+  textLinkClass,
+} from '../ui';
 
 export const FindPW = () => {
   const [email, setEmail] = useState('');
 
   return (
-    <>
-      <div className="flex justify-center items-center flex-1/2">
-        <p className="text-8xl font-bold text-center">
-          비밀번호
-          <br />
-          찾기
-        </p>
-      </div>
-      <div className="flex gap-4 justify-center items-center flex-col flex-1/2">
-        <div className="relative flex flex-col w-96 gap-4">
-          <input
-            className="bg-white h-10 pl-2 rounded-xl border-neutral-950"
-            placeholder="email"
-            onChange={(event) => {
-              setEmail(event.target.value);
-            }}
-          />
-        </div>
-        <button
-          className="flex items-center justify-center w-96 h-20 text-3xl font-bold text-white bg-blue-400"
-          onClick={() => {
-            alert(`${email} 주소로 메일을 보냈습니다.`);
+    <div className="flex flex-1 flex-col justify-center gap-8">
+      <IntroHeading
+        title="비밀번호 찾기"
+        description="가입할 때 사용한 이메일 주소를 입력해 주세요."
+      />
+      <Field label="이메일" htmlFor="find-pw-email">
+        <input
+          id="find-pw-email"
+          type="email"
+          autoComplete="email"
+          className={inputClass}
+          placeholder="email@example.com"
+          onChange={(event) => {
+            setEmail(event.target.value);
           }}
-        >
-          메일 보내기
-        </button>
-        <div className="flex flex-col w-96 items-end">
-          <Link to="/login">뒤로가기</Link>
-        </div>
+        />
+      </Field>
+      <button
+        className={primaryButtonClass}
+        onClick={() => {
+          alert(`${email} 주소로 메일을 보냈습니다.`);
+        }}
+      >
+        메일 보내기
+      </button>
+      <div className="flex justify-center">
+        <Link to="/login" className={textLinkClass}>
+          뒤로가기
+        </Link>
       </div>
-    </>
+    </div>
   );
 };
